@@ -1,6 +1,6 @@
-# Sweety – Blood Glucose Tracker
+# Gluco-Track-
 
-Sweety is a full-stack web application where diabetes patients record up to 4 blood glucose readings per day across fixed time slots and review Daily, Month-to-date, and Previous Month reports with interactive monthly trend charts. It also includes a **Doctor Portal** with explicit RBAC where doctors can assign patients by email and review their read-only reports.
+**Sweety** is a full-stack web application where diabetes patients record up to 4 blood glucose readings per day across fixed time slots and review Daily, Month-to-date, and Previous Month reports with interactive monthly trend charts. It also includes a **Doctor Portal** with explicit RBAC where doctors can assign patients by email and review their read-only reports.
 
 ## Tech Stack
 
@@ -78,6 +78,8 @@ Frontend tests cover required-value validation, decimal rejection, and valid rea
 
 ## Screenshots
 
+![Sweety sign-in screen](docs/screenshots/login.png)
+
 ![Patient dashboard](docs/screenshots/dashboard.png)
 
 ![Reports and monthly trend](docs/screenshots/reports.png)
@@ -131,4 +133,3 @@ Frontend tests cover required-value validation, decimal rejection, and valid rea
 | `DELETE` | `/api/v1/doctor/patients/:patientId` | `doctor` | Unassign patient |
 | `GET` | `/api/v1/doctor/patients/:patientId/reports` | `doctor` | Read-only reports for assigned patient |
 | `GET` | `/api/v1/doctor/patients/:patientId/trend` | `doctor` | Read-only monthly trend for assigned patient |
-# Gluco-Track-
