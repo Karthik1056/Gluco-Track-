@@ -6,6 +6,8 @@ import { getReportsApi, getTrendApi } from '@/api/reports';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ReportCard } from '@/components/ReportCard';
 import { RotatingDailyReading } from '@/components/RotatingDailyReading';
 import ActivityRibbon from '@/components/ActivityRibbon';
@@ -20,7 +22,8 @@ const SERIES = [
 
 export function ReportsPage() {
   const reduceMotion = useReducedMotion();
-  const selectedDate = getLocalToday();
+  const today = getLocalToday();
+  const [selectedDate, setSelectedDate] = useState(today);
   const [activeSeries, setActiveSeries] = useState(['average']);
   const [graphIndex, setGraphIndex] = useState(0);
   const [trendMonth, setTrendMonth] = useState(getCurrentLocalMonth());
@@ -29,31 +32,30 @@ export function ReportsPage() {
   const [loadingReports, setLoadingReports] = useState(true);
   const [loadingTrend, setLoadingTrend] = useState(true);
   const [error, setError] = useState('');
+  const [trendError, setTrendError] = useState('');
 
-  const loadReports = useCallback(async (date) => {
+  useEffect(() => {
+    let active = true;
     setLoadingReports(true);
     setError('');
-    try {
-      const res = await getReportsApi(date);
-      setReports(res.data);
-    } catch (err) {
-      setError(err?.message || 'Unable to load reports.');
-    } finally {
-      setLoadingReports(false);
-    }
-  }, []);
+    getReportsApi(selectedDate)
+      .then(({ data }) => { if (active) setReports(data); })
+      .catch((err) => { if (active) setError(err?.message || 'Unable to load reports.'); })
+      .finally(() => { if (active) setLoadingReports(false); });
+    return () => { active = false; };
+  }, [selectedDate]);
   const loadTrend = useCallback(async (month) => {
     setLoadingTrend(true);
+    setTrendError('');
     try {
       const res = await getTrendApi(month);
       setTrendData(res.data);
     } catch (err) {
-      setError(err?.message || 'Unable to load trend chart.');
+      setTrendError(err?.message || 'Unable to load trend chart.');
     } finally {
       setLoadingTrend(false);
     }
   }, []);
-  useEffect(() => { loadReports(selectedDate); }, [selectedDate, loadReports]);
   useEffect(() => { loadTrend(trendMonth); }, [trendMonth, loadTrend]);
 
   const selectedSeries = SERIES.filter((series) => activeSeries.includes(series.key));
@@ -85,15 +87,34 @@ export function ReportsPage() {
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
+      <div className="flex justify-end">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="patient-report-date">Report date</Label>
+          <Input
+            id="patient-report-date"
+            type="date"
+            max={today}
+            value={selectedDate}
+            onChange={(event) => {
+              const date = event.target.value;
+              if (!date || !event.target.validity.valid) return;
+              setSelectedDate(date);
+            }}
+            className="w-44"
+          />
+        </div>
+      </div>
+      {error && !loadingReports ? (
+        <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>
+      ) : <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3" aria-busy={loadingReports}>
         {loadingReports ? <><Skeleton className="h-64 w-full" /><Skeleton className="h-64 w-full" /><Skeleton className="h-64 w-full" /></> : <>
-          <ReportCard title="Daily" stats={reports?.daily} emptyMessage="No readings logged for today.">
+          <ReportCard title="Daily" stats={reports?.daily} emptyMessage="No readings logged for this date.">
             <RotatingDailyReading readings={reports?.daily?.readings ?? []} />
           </ReportCard>
-          <ReportCard title="Month-to-date" stats={reports?.monthToDate} emptyMessage="No readings logged this month yet." />
+          <ReportCard title="Month-to-date" stats={reports?.monthToDate} emptyMessage="No readings logged from the start of the month through this date." />
           <ReportCard title="Previous month" stats={reports?.monthly} emptyMessage="No readings logged during the previous calendar month." />
         </>}
-      </div>
+      </div>}
       <Card className="overflow-hidden">
         <CardContent className="p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
@@ -113,7 +134,9 @@ export function ReportsPage() {
               </button>
             ))}
           </div>
-          {loadingTrend ? <Skeleton className="h-56 w-full rounded-xl" /> : graphPoints.length ? activeSeries.length === 1 ? <ActivityRibbon key={`${trendMonth}-${activeSeries[0]}`} data={graphPoints} label={selectedSeries[0].label} unit="mg/dl" width={1100} height={160} color={selectedSeries[0].color} showDelta showRange /> : (
+          {loadingTrend ? <Skeleton className="h-56 w-full rounded-xl" /> : trendError ? (
+            <Alert variant="destructive"><AlertDescription>{trendError}</AlertDescription></Alert>
+          ) : graphPoints.length ? activeSeries.length === 1 ? <ActivityRibbon key={`${trendMonth}-${activeSeries[0]}`} data={graphPoints} label={selectedSeries[0].label} unit="mg/dl" width={1100} height={160} color={selectedSeries[0].color} showDelta showRange /> : (
             <div className="overflow-hidden rounded-[1.5rem] border border-border/80 bg-card px-4 pb-3 pt-4 sm:px-6 sm:pt-5">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
