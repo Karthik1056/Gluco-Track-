@@ -41,6 +41,22 @@ export async function listAssignedPatients(doctorId) {
   return rows.map(formatPatient);
 }
 
+export async function listAvailablePatients(doctorId) {
+  const { rows } = await query(
+    `SELECT u.id, u.name, u.email
+     FROM users u
+     WHERE u.role = 'patient'
+       AND NOT EXISTS (
+         SELECT 1
+         FROM doctor_patients dp
+         WHERE dp.doctor_id = $1 AND dp.patient_id = u.id
+       )
+     ORDER BY u.name ASC`,
+    [doctorId],
+  );
+  return rows;
+}
+
 export async function assignPatientByEmail(doctorId, email) {
   const normalizedEmail = email.trim().toLowerCase();
 

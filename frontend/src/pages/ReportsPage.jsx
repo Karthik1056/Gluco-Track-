@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ReportCard } from '@/components/ReportCard';
+import { RotatingDailyReading } from '@/components/RotatingDailyReading';
 import ActivityRibbon from '@/components/ActivityRibbon';
 import { getCurrentLocalMonth, getLocalToday, formatMonthLabel, formatShortDate, shiftMonth } from '@/utils/dates';
 import { SLOTS } from '@/utils/slots';
@@ -86,7 +87,9 @@ export function ReportsPage() {
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
         {loadingReports ? <><Skeleton className="h-64 w-full" /><Skeleton className="h-64 w-full" /><Skeleton className="h-64 w-full" /></> : <>
-          <ReportCard title="Daily" stats={reports?.daily} emptyMessage="No readings logged for today." />
+          <ReportCard title="Daily" stats={reports?.daily} emptyMessage="No readings logged for today.">
+            <RotatingDailyReading readings={reports?.daily?.readings ?? []} />
+          </ReportCard>
           <ReportCard title="Month-to-date" stats={reports?.monthToDate} emptyMessage="No readings logged this month yet." />
           <ReportCard title="Previous month" stats={reports?.monthly} emptyMessage="No readings logged during the previous calendar month." />
         </>}

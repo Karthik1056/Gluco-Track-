@@ -1,5 +1,6 @@
 import {
   listAssignedPatients,
+  listAvailablePatients,
   assignPatientByEmail,
   unassignPatient,
   getAssignedPatientReports,
@@ -8,6 +9,11 @@ import {
 
 export async function listPatients(req, res) {
   const patients = await listAssignedPatients(req.user.id);
+  return res.status(200).json({ data: patients });
+}
+
+export async function listAssignablePatients(req, res) {
+  const patients = await listAvailablePatients(req.user.id);
   return res.status(200).json({ data: patients });
 }
 

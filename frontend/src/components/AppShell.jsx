@@ -10,7 +10,10 @@ const PATIENT_LINKS = [
   { to: '/reports', label: 'Reports', icon: BarChart3 },
 ];
 
-const DOCTOR_LINKS = [{ to: '/doctor', label: 'Patients', icon: Stethoscope }];
+const DOCTOR_LINKS = [
+  { to: '/doctor', label: 'Patients', icon: Stethoscope, end: true },
+  { to: '/doctor/reports', label: 'Reports', icon: BarChart3 },
+];
 
 function getInitials(name = '') {
   return name

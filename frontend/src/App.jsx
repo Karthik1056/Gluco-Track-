@@ -63,6 +63,16 @@ export function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/doctor/reports"
+            element={
+              <ProtectedRoute allowedRoles={['doctor']}>
+                <AppShell>
+                  <DoctorPage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="*" element={<FallbackRedirect />} />
         </Routes>

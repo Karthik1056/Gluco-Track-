@@ -4,6 +4,10 @@ export function listPatientsApi() {
   return apiRequest('/doctor/patients');
 }
 
+export function listAvailablePatientsApi() {
+  return apiRequest('/doctor/available-patients');
+}
+
 export function assignPatientApi(email) {
   return apiRequest('/doctor/patients', { method: 'POST', body: { email } });
 }

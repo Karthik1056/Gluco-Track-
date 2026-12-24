@@ -10,6 +10,7 @@ import {
 } from './doctor.schema.js';
 import {
   listPatients,
+  listAssignablePatients,
   assignPatient,
   removePatient,
   getPatientReports,
@@ -21,6 +22,7 @@ const router = Router();
 router.use(requireAuth, requireRole('doctor'));
 
 router.get('/patients', listPatients);
+router.get('/available-patients', listAssignablePatients);
 router.post('/patients', validate(assignPatientSchema), assignPatient);
 router.delete('/patients/:patientId', validate(patientIdParamSchema), removePatient);
 router.get('/patients/:patientId/reports', validate(patientReportsSchema), getPatientReports);

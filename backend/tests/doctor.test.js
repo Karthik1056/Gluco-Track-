@@ -154,4 +154,24 @@ describe('Doctor Role & RBAC API', () => {
       ).status,
     ).toBe(403);
   });
+
+  it('lists database patient accounts available for assignment', async () => {
+    const doctorToken = await createDoctor();
+    const assigned = await createPatient('Assigned Patient', 'assigned@example.com');
+    const available = await createPatient('Available Patient', 'available@example.com');
+
+    await request(app)
+      .post('/api/v1/doctor/patients')
+      .set('Authorization', `Bearer ${doctorToken}`)
+      .send({ email: assigned.user.email });
+
+    const response = await request(app)
+      .get('/api/v1/doctor/available-patients')
+      .set('Authorization', `Bearer ${doctorToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual([
+      expect.objectContaining({ id: available.user.id, name: 'Available Patient', email: 'available@example.com' }),
+    ]);
+  });
 });
